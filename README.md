@@ -39,7 +39,7 @@ cd video2x-mac-unofficial
 ## GUI (optional)
 <img width="781" height="572" alt="image" src="https://github.com/user-attachments/assets/232a5a4c-629d-4d01-993f-b32d5c8c4f1a" />
 
-A tiny local web GUI is included — no upload, native file picker, live progress, trilingual (EN/中/日):
+A tiny local web GUI is included — no upload, native file picker, live progress, and four languages (English, Français, 日本語, 中文). It starts in your browser's language when available and remembers the language you select:
 
 ```bash
 python3 gui.py        # then a browser tab opens at http://127.0.0.1:8765
@@ -47,7 +47,7 @@ python3 gui.py        # then a browser tab opens at http://127.0.0.1:8765
 
 Or just **double-click `video2x-gui.command`** in Finder. It calls the same `video2x.sh` underneath (Python 3 only, standard library — no extra installs).
 
-**Dock app:** run `./make-app.sh` to build `Video2X.app` (custom icon), then drag it to your Dock for one-click launch.
+**Dock app:** run `./make-app.sh` to build `Video2X.app` with a custom icon, then drag it to your Dock. The app starts the local server only when clicked, opens the interface, stays open while in use, and stops the server it started when it quits. A server already started from Terminal is left untouched.
 
 ## Usage (CLI)
 
