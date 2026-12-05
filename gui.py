@@ -13,7 +13,7 @@ PORT   = 8765
 ANSI   = re.compile(r'\x1b\[[0-9;]*m')
 
 PAGE = r"""<!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,7 +53,8 @@ PAGE = r"""<!DOCTYPE html>
 </head>
 <body><div class="wrap">
   <div class="lang">
-    <button data-lang="ja" class="on">日本語</button>
+    <button data-lang="fr">FR</button>
+    <button data-lang="ja">日本語</button>
     <button data-lang="zh">中文</button>
     <button data-lang="en">EN</button>
   </div>
@@ -108,13 +109,22 @@ PAGE = r"""<!DOCTYPE html>
 </div>
 <script>
 const I18N = {
+  fr:{tagline:"Amélioration de la résolution + interpolation d’images (local / Apple Silicon)",input:"Vidéo d’entrée",browse:"Choisir…",model:"Modèle",scale:"Facteur d’amélioration",factor:"Facteur d’interpolation",cap:"Taille maximale du grand côté (px, 0 = sans limite)",t_up:"Améliorer la résolution",t_interp:"Interpoler les images",run:"Lancer",idle:"En attente",running:"Traitement en cours…",done:"Terminé",failed:"Échec",reveal:"Afficher dans le Finder",nofile:"Choisissez une vidéo d’entrée",m_anime:"anime (traits nets, par défaut)",m_photo:"photo (réaliste)",m_av:"anime-video (doux)",ready:"Prêt (serveur actif)",note:"Pendant les étapes lourdes, le journal peut sembler immobile ; tant que le minuteur et la barre bougent, le traitement continue"},
   ja:{tagline:"超解像アップスケール＋フレーム補間（ローカル / Apple Silicon）",input:"入力動画",browse:"選択…",model:"モデル",scale:"アップスケール倍率",factor:"補間倍率",cap:"解像度上限(長辺px, 0=無制限)",t_up:"アップスケール",t_interp:"フレーム補間",run:"実行",idle:"待機中",running:"処理中…",done:"完了",failed:"失敗",reveal:"フォルダで表示",nofile:"入力動画を選んでください",m_anime:"anime（線がくっきり・既定）",m_photo:"photo（実写寄り）",m_av:"anime-video（柔らかい）",ready:"準備OK（サーバ稼働中）",note:"重い処理中はログが止まって見えても、タイマーとバーが動いていれば処理中です"},
   zh:{tagline:"超分辨率放大 + 补帧（本地 / Apple Silicon）",input:"输入视频",browse:"选择…",model:"模型",scale:"放大倍率",factor:"补帧倍率",cap:"分辨率上限(长边px, 0=不限)",t_up:"放大",t_interp:"补帧",run:"运行",idle:"待机",running:"处理中…",done:"完成",failed:"失败",reveal:"在访达中显示",nofile:"请选择输入视频",m_anime:"anime（线条锐利·默认）",m_photo:"photo（写实）",m_av:"anime-video（偏柔）",ready:"就绪（服务器运行中）",note:"重负载阶段日志可能静止，但只要计时器和进度条在动，就是在处理"},
   en:{tagline:"Super-resolution upscale + frame interpolation (local / Apple Silicon)",input:"Input video",browse:"Browse…",model:"Model",scale:"Upscale ratio",factor:"Interp ratio",cap:"Max long side (px, 0=off)",t_up:"Upscale",t_interp:"Interpolate",run:"Run",idle:"Idle",running:"Working…",done:"Done",failed:"Failed",reveal:"Reveal in Finder",nofile:"Please choose an input video",m_anime:"anime (crisp lines, default)",m_photo:"photo (realistic)",m_av:"anime-video (soft)",ready:"Ready (server up)",note:"During heavy steps the log may pause — if the timer and bar are moving, it's working"}
 };
-let lang="ja";
-function applyLang(){const d=I18N[lang];document.querySelectorAll("[data-i18n]").forEach(e=>{const k=e.getAttribute("data-i18n");if(d[k])e.textContent=d[k]});document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));}
-document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;applyLang();if(!baseStep)idle();});
+function preferredLanguage(){
+  try{const saved=localStorage.getItem("video2x-language");if(saved&&I18N[saved])return saved;}catch(_){ }
+  const browser=(navigator.language||"en").toLowerCase();
+  if(browser.startsWith("fr"))return "fr";
+  if(browser.startsWith("ja"))return "ja";
+  if(browser.startsWith("zh"))return "zh";
+  return "en";
+}
+let lang=preferredLanguage();
+function applyLang(){const d=I18N[lang];document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(e=>{const k=e.getAttribute("data-i18n");if(d[k])e.textContent=d[k]});document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem("video2x-language",lang);}catch(_){ }applyLang();if(!baseStep)idle();});
 const $=id=>document.getElementById(id);
 $("pick").onclick=async()=>{const r=await fetch("/pick");const j=await r.json();if(j.path)$("path").value=j.path;};
 function setBar(p){$("barfill").style.width=Math.max(0,Math.min(100,p))+"%";}
@@ -195,7 +205,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if u.path == "/pick":
             try:
                 out = subprocess.run(
-                    ["osascript", "-e", 'POSIX path of (choose file with prompt "動画を選択 / Select video / 选择视频")'],
+                    ["osascript", "-e", 'POSIX path of (choose file with prompt "Choisissez une vidéo / Select video / 选择视频")'],
                     capture_output=True, text=True, timeout=300)
                 path = out.stdout.strip()
             except Exception:
