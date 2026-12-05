@@ -174,7 +174,7 @@ echo
 
 # ---- 1. フレーム分解 + 音声抽出 --------------------------------------------
 log "[1/5] 動画をフレーム(連番PNG)に分解しています..."
-ffmpeg -hide_banner -loglevel error -i "$INPUT" -vsync 0 "$F_RAW/%08d.png"
+ffmpeg -hide_banner -loglevel error -i "$INPUT" -fps_mode passthrough "$F_RAW/%08d.png"
 NFRAMES="$(find "$F_RAW" -name '*.png' | wc -l | tr -d ' ')"
 [ "$NFRAMES" -gt 0 ] || die "フレームを抽出できませんでした"
 ORIG_DIM="$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "$(find "$F_RAW" -name '*.png' | sort | head -n1)")"
